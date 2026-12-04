@@ -32,6 +32,9 @@ org.apache.kafka.network.SocketServerConfigsTest:
 - testListenerListToEndPointsWithOneEndpoint
 - testListenerListToEndPointsWithUnderscores
 - testListenerListToEndPointsWithWildcard
+org.apache.kafka.network.metrics.RequestMetricsTest:
+- testDeprecatedRequestRateMetersAreLimited
+- testDeprecatedRequestRateTagsAreTruncated
 org.apache.kafka.security.authorizer.AuthorizerTest:
 - testAccessAllowedIfAllowAclExistsOnPrefixedResource
 - testAccessAllowedIfAllowAclExistsOnWildcardResource
@@ -96,6 +99,7 @@ org.apache.kafka.server.ApiVersionsRequestTest:
 - testApiVersionsRequestValidationV3
 - testApiVersionsRequestWithUnsupportedVersion
 - testApiVersionsRequestWithUnsupportedVersionOverSasl
+- testSaslAuthenticateRequestWithAdvertisedVersion
 org.apache.kafka.server.AssignmentTest:
 - testAssignmentForNonExistentPartitionIsNotValid
 - testAssignmentForNonExistentTopicIsNotValid
@@ -776,9 +780,11 @@ org.apache.kafka.server.share.fetch.ShareFetchTest:
 - testMaybeCompleteWithExceptionWithExistingErroneousTopicPartition
 - testMaybeCompleteWithPartialErroneousTopicPartitions
 org.apache.kafka.server.share.session.ShareSessionCacheTest:
+- testMemberLeaveNotificationDoesNotEvictSessionReplacedDuringNotification
 - testNoShareGroupListenerRegistered
 - testRemoveAllSessions
 - testRemoveConnection
+- testRemoveIfConnectionMatches
 - testResizeCachedSessions
 - testShareGroupListenerEvents
 - testShareGroupListenerEventsMultipleGroups

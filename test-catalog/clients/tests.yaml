@@ -99,6 +99,7 @@ org.apache.kafka.clients.NetworkClientTest:
 - testAuthenticationFailureWithInFlightMetadataRequest
 - testCallDisconnect
 - testClientDisconnectAfterInternalApiVersionRequest
+- testClientInstanceIdIsPassedOnConnect
 - testClientInstanceIdIsRequired
 - testClientInstanceIdIsSentInTheV3RequestHeader
 - testClose
@@ -856,6 +857,7 @@ org.apache.kafka.clients.consumer.CooperativeStickyAssignorTest:
 - testOneConsumerNonexistentTopic
 - testOneConsumerOneTopic
 - testOnlyAssignsPartitionsFromSubscribedTopics
+- testOnlyAssignsPartitionsFromSubscribedTopicsWhenEmptySubscriptionComesFirst
 - testOwnedPartitionsAreInvalidatedForConsumerWithMultipleGeneration
 - testOwnedPartitionsAreInvalidatedForConsumerWithNoGeneration
 - testOwnedPartitionsAreInvalidatedForConsumerWithStaleGeneration
@@ -978,6 +980,8 @@ org.apache.kafka.clients.consumer.KafkaConsumerTest:
 - testPollWithNoSubscription
 - testPreventMultiThread
 - testRebalanceException
+- testRebalanceListenerNotInvokedWithManualAssignment
+- testRebalanceListenerRegisteredWithoutGroupId
 - testRegexSubscription
 - testResetToCommittedOffset
 - testResetUsingAutoResetPolicy
@@ -1138,6 +1142,7 @@ org.apache.kafka.clients.consumer.StickyAssignorTest:
 - testOneConsumerNonexistentTopic
 - testOneConsumerOneTopic
 - testOnlyAssignsPartitionsFromSubscribedTopics
+- testOnlyAssignsPartitionsFromSubscribedTopicsWhenEmptySubscriptionComesFirst
 - testOwnedPartitionsAreInvalidatedForConsumerWithMultipleGeneration
 - testOwnedPartitionsAreInvalidatedForConsumerWithNoGeneration
 - testOwnedPartitionsAreInvalidatedForConsumerWithStaleGeneration
@@ -1434,6 +1439,7 @@ org.apache.kafka.clients.consumer.internals.CompletedFetchTest:
 - testNoRecordsInFetch
 - testSimple
 org.apache.kafka.clients.consumer.internals.ConsumerHeartbeatRequestManagerTest:
+- successfulResponse
 - testConsumerAcksReconciledAssignmentAfterAckLost
 - testDisconnect
 - testFailureOnFatalException
@@ -1471,6 +1477,7 @@ org.apache.kafka.clients.consumer.internals.ConsumerHeartbeatRequestManagerTest:
 - testSkippingHeartbeat
 - testSuccessfulHeartbeatTiming
 - testTimerNotDue
+- testUnexpectedErrorWhileFailingMemberIsLogged
 - testUnsupportedVersionFromBroker
 - testUnsupportedVersionFromClient
 - testValidateConsumerGroupHeartbeatRequest
@@ -2295,6 +2302,7 @@ org.apache.kafka.clients.consumer.internals.HeartbeatRequestStateTest:
 - testCanSendRequestAndTimeToNextHeartbeatMs
 - testOnFailedAttempt
 - testResetTimer
+- testTimeToNextHeartbeatMsWhileRequestInFlightDoesNotSpin
 - testUpdateHeartbeatIntervalMs
 - testUpdateHeartbeatIntervalMsWithSameInterval
 org.apache.kafka.clients.consumer.internals.HeartbeatTest:
@@ -2565,6 +2573,7 @@ org.apache.kafka.clients.consumer.internals.ShareConsumeRequestManagerTest:
 org.apache.kafka.clients.consumer.internals.ShareConsumerImplTest:
 - testAcknowledgementCommitCallbackRegistrationEvent
 - testAcknowledgementCommitCallbackRegistrationEvent_Null
+- testAcknowledgementsSentWhenFetchCollectorThrows
 - testBackgroundError
 - testCloseWithBackgroundQueueErrorsAfterUnsubscribe
 - testCloseWithInvalidTopicException
@@ -2642,6 +2651,7 @@ org.apache.kafka.clients.consumer.internals.ShareFetchTest:
 - testRecordsOmitsPartitionWithOnlyGaps
 - testRecordsOnlyIncludesUnacknowledgedRecords
 org.apache.kafka.clients.consumer.internals.ShareHeartbeatRequestManagerTest:
+- successfulResponse
 - testDisconnect
 - testFailureOnFatalException
 - testFencedMemberStopHeartbeatUntilItReleasesAssignmentToRejoin
@@ -2670,6 +2680,7 @@ org.apache.kafka.clients.consumer.internals.ShareHeartbeatRequestManagerTest:
 - testSkippingHeartbeat
 - testSuccessfulHeartbeatTiming
 - testTimerNotDue
+- testUnexpectedErrorWhileFailingMemberIsLogged
 - testUnsupportedVersionGeneratedOnTheBroker
 - testUnsupportedVersionGeneratedOnTheClient
 - testisExpiredByUsedForLogging
@@ -2756,6 +2767,7 @@ org.apache.kafka.clients.consumer.internals.ShareSubscriptionStateTest:
 - testSubscribeToEmptySetStillMarksSubscribed
 - testUnsubscribeClearsAllState
 org.apache.kafka.clients.consumer.internals.StreamsGroupHeartbeatRequestManagerTest:
+- successfulResponse
 - testActiveTaskFinishedRestoringTriggersSend
 - testActiveTaskNotInLastSentOffsetsDoesNotTriggerSend
 - testActiveTaskStartedRestoringTriggersSend
@@ -2836,6 +2848,7 @@ org.apache.kafka.clients.consumer.internals.StreamsGroupHeartbeatRequestManagerT
 - testTaskOffsetsResentAfterReset
 - testTaskOffsetsResentWhenChangedAcrossInterval
 - testTopicAuthorizationFailedErrorResponse
+- testUnexpectedErrorWhileFailingMemberIsLogged
 - testUnknownStatusCodeFailsMemberFatally
 - testUnsupportedVersionFailureWhileSending
 org.apache.kafka.clients.consumer.internals.StreamsGroupTopologyDescriptionRequestManagerTest:
@@ -3297,6 +3310,8 @@ org.apache.kafka.clients.producer.MockProducerTest:
 - testManualCompletion
 - testMetadataOnException
 - testPartitioner
+- testSendToKnownTopicWithNullSerializers
+- testSendWithDefaultConstructor
 org.apache.kafka.clients.producer.PreparedTxnStateTest:
 - testDefaultConstructor
 - testDeserializationFromString
@@ -3404,6 +3419,7 @@ org.apache.kafka.clients.producer.internals.ChunkedRecordAccumulatorTest:
 - testPartitionChangeRetriesBoundedByMaxBlockTime
 - testPartitionChangeTimeoutAfterExtensionFail
 - testPartitionSwitchRefundsHeldExtensionChunks
+- testRecordFittingInAttachedChunksNeedsNoExtension
 - testRetryPastDeadlineIsRefusedEvenWhenTheRecordNeedsNoMemory
 - testSmallFollowupRecordFitsWithoutExtension
 - testZeroMaxBlockTimeStillAppendsWhenNothingHasToBeWaitedFor
@@ -3534,6 +3550,8 @@ org.apache.kafka.clients.producer.internals.SenderTest:
 - testNewBatchesAreHeldBackWhileOldestInFlightBatchCouldLeaveBrokerDeduplicationWindow
 - testNoBufferReuseWhenBatchExpires
 - testNoDoubleDeallocation
+- testNoInitProducerIdRetrySentAfterForceCloseDuringRetryBackoff
+- testNoInitProducerIdSentAfterForceCloseWhileAwaitingCoordinator
 - testNodeLatencyStats
 - testNodeNotReady
 - testProducerBatchRetriesWhenPartitionLeaderChanges
@@ -4093,17 +4111,14 @@ org.apache.kafka.common.internals.UnsupportedProtocolFieldExceptionTest:
 - testFieldConstructorFormatsMessage
 - testIsUnsupportedVersionException
 - testMessageConstructorPassesMessageThrough
-org.apache.kafka.common.memory.GarbageCollectedMemoryPoolTest:
+org.apache.kafka.common.memory.SimpleMemoryPoolTest:
 - testAllocationBound
 - testAllocationNegative
 - testAllocationOverMaxAllocation
 - testAllocationZero
-- testBuffersGarbageCollected
-- testDoubleFree
 - testMaxAllocationLargerThanSize
 - testNegativeMaxAllocation
 - testNegativeSize
-- testReleaseForeignBuffer
 - testReleaseNull
 - testZeroMaxAllocation
 - testZeroSize
@@ -4618,6 +4633,14 @@ org.apache.kafka.common.record.internal.AbstractLegacyRecordBatchTest:
 - testSetPartitionLeaderEpochNotAllowedV0
 - testSetPartitionLeaderEpochNotAllowedV1
 - testZStdCompressionTypeWithV0OrV1
+org.apache.kafka.common.record.internal.AbstractRecordsTest:
+- testCloseBeforeReadingDoesNotOpenBatch
+- testCloseDiscardsPrefetchedRecordAndIsIdempotent
+- testClosesExhaustedBatchesAndSkipsEmptyBatches
+- testEarlyCloseDoesNotReadRemainingRecordsOrOpenNextBatch
+- testEstimateSizeInBytesConsumesIterator
+- testReadFailureClosesCurrentBatch
+- testRecordsAcrossBatches
 org.apache.kafka.common.record.internal.BufferSupplierTest:
 - testGrowableBuffer
 org.apache.kafka.common.record.internal.ByteBufferLogInputStreamTest:
@@ -4660,8 +4683,11 @@ org.apache.kafka.common.record.internal.DefaultRecordBatchTest:
 - testSetPartitionLeaderEpoch
 - testSizeInBytes
 - testSkipKeyValueIteratorCorrectness
-- testStreamingIteratorConsistency
+- testStreamingIterator
+- testStreamingIteratorDoesNotOpenStreamForEmptyBatch
+- testStreamingIteratorHandlesLargeDeclaredCount
 - testStreamingIteratorRejectsForgedBodySizeExceedingArrayLengthLimit
+- testStreamingIteratorRejectsNegativeCountBeforeOpeningStream
 - testWriteEmptyHeader
 - testZstdJniForSkipKeyValueIterator
 org.apache.kafka.common.record.internal.DefaultRecordTest:
@@ -4868,11 +4894,9 @@ org.apache.kafka.common.requests.ConsumerGroupDescribeResponseTest:
 org.apache.kafka.common.requests.CreateAclsRequestTest:
 - shouldRoundTripV1
 - shouldThrowOnIfUnknown
-- shouldThrowOnV0IfNotLiteral
 org.apache.kafka.common.requests.DeleteAclsRequestTest:
 - shouldRoundTripV1
 - shouldThrowOnUnknownElements
-- shouldThrowOnV0IfPrefixed
 org.apache.kafka.common.requests.DeleteAclsResponseTest:
 - shouldRoundTripV1
 - shouldThrowOnIfUnknown
@@ -4884,6 +4908,7 @@ org.apache.kafka.common.requests.DeleteGroupsResponseTest:
 - testGetThrottleTimeMs
 org.apache.kafka.common.requests.DeleteTopicsRequestTest:
 - testDeleteTopicsRequestNumTopics
+- testGetErrorResponse
 - testNewTopicsField
 - testTopicIdsField
 - testTopicNormalization
@@ -5054,7 +5079,6 @@ org.apache.kafka.common.requests.RequestResponseTest:
 - testApiVersionsSerialization
 - testBatchedFindCoordinatorRequestSerialization
 - testClientThrottleForCommonResponses
-- testCreateTopicRequestV0FailsIfValidateOnly
 - testCreateTopicRequestV3FailsIfNoPartitionsOrReplicas
 - testDeletableTopicResultErrorMessageIsNullByDefault
 - testDeleteGroupsResponseV3PreservesErrorMessage
@@ -5226,10 +5250,12 @@ org.apache.kafka.common.security.authenticator.SaslAuthenticatorTest:
 - testClientAuthenticateCallbackHandler
 - testClientDynamicJaasConfiguration
 - testClientExceptionDoesNotContainSensitiveData
+- testClientInstanceIdOnEverySaslAuthenticateV3
 - testClientLoginCallbackOverride
 - testClientLoginOverride
 - testConvertListOffsetResponseToSaslHandshakeResponse
 - testCorrelationId
+- testDataAfterRejectedReauthenticationIsNotProcessed
 - testDisabledMechanism
 - testDisallowedKafkaRequestsBeforeAuthentication
 - testForBrokenSaslHandshakeVersionBump
@@ -5247,6 +5273,7 @@ org.apache.kafka.common.security.authenticator.SaslAuthenticatorTest:
 - testMissingPasswordSaslPlain
 - testMissingUsernameSaslPlain
 - testMultipleServerMechanisms
+- testNoClientInstanceIdOnSaslAuthenticateV2
 - testPacketSizeTooBig
 - testPrincipalBuiltOncePerAuthentication
 - testReauthenticateWithLargeReauthValue
@@ -5286,6 +5313,7 @@ org.apache.kafka.common.security.authenticator.SaslServerAuthenticatorTest:
 - testLatestApiVersionsRequest
 - testOldestApiVersionsRequest
 - testOversizeRequest
+- testSaslAuthenticateWithDisabledApiVersion
 - testSessionExpiresAtMaxReauthTime
 - testSessionExpiresAtTokenExpiry
 - testSessionExpiresAtTokenExpiryDespiteNoReauthIsSet

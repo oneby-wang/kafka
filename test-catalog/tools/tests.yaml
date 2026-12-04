@@ -666,6 +666,7 @@ org.apache.kafka.tools.TopicCommandTest:
 - testDescribeAndListTopicsWithoutInternalTopics
 - testDescribeAtMinIsrPartitions
 - testDescribeDoesNotFailWhenListingReassignmentIsUnauthorized
+- testDescribeMinIsrPartitionsWhenMinIsrLargerThanReplicationFactor
 - testDescribeReportOverriddenConfigs
 - testDescribeShouldSucceed
 - testDescribeUnavailablePartitions
@@ -679,9 +680,14 @@ org.apache.kafka.tools.TopicCommandTest:
 - testDescribeWithDescribeTopicsApiShouldSucceed
 - testInvalidTopicLevelConfig
 - testIsNotUnderReplicatedWhenAdding
+- testIsUnderMinIsrWhenMinIsrNotLargerThanReplicationFactor
+- testIsUnderMinIsrWithoutLeader
 - testListTopics
 - testListTopicsWithExcludeInternal
 - testListTopicsWithIncludeList
+- testMinIsrCountsAddingReplicasDuringReassignment
+- testMinIsrLargerThanReplicationFactorIsAtMinIsr
+- testMinIsrLargerThanReplicationFactorWithSingleReplica
 - testParseAssignment
 - testParseAssignmentDuplicateEntries
 - testParseAssignmentPartitionsOfDifferentSize
@@ -837,6 +843,10 @@ org.apache.kafka.tools.consumer.group.ConsumerGroupServiceTest:
 - testAdminRequestsForDescribeNegativeOffsets
 - testAdminRequestsForDescribeOffsets
 - testAdminRequestsForResetOffsets
+- testResetDoesNotWriteWhenGroupListingFails
+- testResetPreparesOffsetsForMissingGroupWhenStreamsDescribeIsUnsupported
+- testResetRejectsActiveStreamsGroup
+- testResetRejectsListedStreamsGroupWhenStreamsDescribeIsUnsupported
 org.apache.kafka.tools.consumer.group.DeleteConsumerGroupsTest:
 - testDeleteCmdAllGroups
 - testDeleteCmdNonExistingGroup
@@ -1072,6 +1082,7 @@ org.apache.kafka.tools.streams.DeleteStreamsGroupTest:
 - testDeleteWithUnrecognizedOption
 - testDeleteWithoutGroupOption
 org.apache.kafka.tools.streams.DescribeStreamsGroupTest:
+- testDescribeEmptyStreamsGroupShowsCommittedOffsets
 - testDescribeNonExistingStreamsGroup
 - testDescribeStreamsGroups
 - testDescribeWithUnrecognizedOption
@@ -1083,6 +1094,7 @@ org.apache.kafka.tools.streams.ListStreamsGroupTest:
 - testListStreamsGroupWithoutFilters
 - testListWithUnrecognizedNewOption
 org.apache.kafka.tools.streams.ResetStreamsGroupOffsetTest:
+- testConsumerGroupCommandRejectsEmptyStreamsGroup
 - testResetOffset
 - testResetOffsetsWithDeleteAllInternalTopics
 - testResetOffsetsWithDeleteInternalTopicsOption
@@ -1094,6 +1106,8 @@ org.apache.kafka.tools.streams.StreamsGroupCommandTest:
 - testAdminRequestsForResetOffsets
 - testDeleteNonStreamsGroup
 - testDeleteStreamsGroup
+- testDescribeEmptyStreamsGroupShowsCommittedOffsets
+- testDescribeStableStreamsGroupIncludesCommittedUnassignedPartitions
 - testDescribeStreamsGroups
 - testDescribeStreamsGroupsGetOffsets
 - testDescribeStreamsGroupsWithTopologyAvailable

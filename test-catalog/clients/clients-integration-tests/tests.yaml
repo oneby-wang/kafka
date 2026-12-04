@@ -90,6 +90,7 @@ org.apache.kafka.clients.admin.AutoTopicCreationTest:
 org.apache.kafka.clients.admin.ClientTelemetryTest:
 - testClientInstanceId
 - testMetrics
+- testTelemetryApisAreInaccessibleWithoutExporter
 org.apache.kafka.clients.admin.ConcurrentListOffsetsRequestTest:
 - correctlyHandleConcurrentModificationOfPartitionLeaderCache
 org.apache.kafka.clients.admin.CreateTopicsTest:
@@ -164,6 +165,7 @@ org.apache.kafka.clients.consumer.ConsumerBounceTest:
 - testClassicConsumerConsumptionWithBrokerFailures
 - testClassicConsumerReceivesFatalExceptionWhenGroupPassesMaxSize
 - testClassicConsumerSeekAndCommitWithBrokerFailures
+- testClassicRebalanceCompletesWhenOverCapacityMemberIsRejected
 - testClassicSubscribeWhenTopicUnavailable
 org.apache.kafka.clients.consumer.ConsumerIntegrationTest:
 - testAsyncConsumerWithConsumerProtocolDisabled
@@ -229,6 +231,7 @@ org.apache.kafka.clients.consumer.PlaintextConsumerCallbackTest:
 - testAsyncConsumerRebalanceListenerAssignmentOnPartitionsRevoked
 - testAsyncConsumerRebalanceListenerBeginningOffsetsOnPartitionsAssigned
 - testAsyncConsumerRebalanceListenerBeginningOffsetsOnPartitionsRevoked
+- testAsyncConsumerRebalanceListenerOnlyInvokedWithGroupManagement
 - testAsyncConsumerRebalanceListenerRemovedByNull
 - testAsyncConsumerRebalanceListenerRetainedAfterUnsubscribe
 - testAsyncConsumerSeekPositionAndPauseNewlyAssignedPartitionOnPartitionsAssignedCallback
@@ -248,6 +251,7 @@ org.apache.kafka.clients.consumer.PlaintextConsumerCallbackTest:
 - testClassicConsumerRebalanceListenerAssignmentOnPartitionsRevoked
 - testClassicConsumerRebalanceListenerBeginningOffsetsOnPartitionsAssigned
 - testClassicConsumerRebalanceListenerBeginningOffsetsOnPartitionsRevoked
+- testClassicConsumerRebalanceListenerOnlyInvokedWithGroupManagement
 - testClassicConsumerRebalanceListenerRemovedByNull
 - testClassicConsumerRebalanceListenerRetainedAfterUnsubscribe
 - testClassicConsumerSeekPositionAndPauseNewlyAssignedPartitionOnPartitionsAssignedCallback
@@ -564,6 +568,7 @@ org.apache.kafka.clients.consumer.ShareConsumerTest:
 - testShareConsumerAfterCoordinatorMovement
 - testShareGroupMaxSizeConfigExceeded
 - testShareGroupShareSessionCacheIsFull
+- testShareSessionEvictedAndAcquiredRecordsReleasedOnClientDisconnect
 - testSubscribeAndPollNoRecords
 - testSubscribeOnInvalidTopicThrowsInvalidTopicException
 - testSubscribePollSubscribe

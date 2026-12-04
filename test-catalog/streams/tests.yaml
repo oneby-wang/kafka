@@ -109,6 +109,7 @@ org.apache.kafka.streams.StreamsBuilderTest:
 - shouldAllowReadingFromSameCollectionOfTopics
 - shouldAllowStreamsFromSameTopic
 - shouldAllowSubscribingToSamePattern
+- shouldBuildDeepLinearTopology
 - shouldMergeStreams
 - shouldNotAddThirdStateStoreIfStreamStreamJoinFixIsDisabledViaOldApi
 - shouldNotAllowReadingFromOverlappingAndUnequalCollectionOfTopics
@@ -2115,6 +2116,7 @@ org.apache.kafka.streams.processor.internals.InternalTopicConfigTest:
 - shouldUseSuppliedConfigsForVersionedChangelogConfig
 - shouldUseSuppliedConfigsForWindowedChangelogConfig
 org.apache.kafka.streams.processor.internals.InternalTopicManagerTest:
+- shouldAddTopicToTempUnknownIfGetPartitionInfoHasTopicDescriptionTimeout
 - shouldCleanUpWhenCreateTopicsResultsDoNotContainTopic
 - shouldCleanUpWhenCreateTopicsTimesOut
 - shouldCleanUpWhenUnexpectedExceptionIsThrownDuringSetup
@@ -2156,8 +2158,6 @@ org.apache.kafka.streams.processor.internals.InternalTopicManagerTest:
 - shouldThrowExceptionWhenKeepsTopicLeaderNotAvailable
 - shouldThrowInformativeExceptionForOlderBrokers
 - shouldThrowSetupTimeoutExceptionIfTopicExistsDuringSetup
-- shouldThrowTimeoutExceptionIfGetNumPartitionsHasTopicDescriptionTimeout
-- shouldThrowTimeoutExceptionIfGetPartitionInfoHasTopicDescriptionTimeout
 - shouldThrowTimeoutExceptionInGetPartitionInfo
 - shouldThrowTimeoutExceptionWhenCreateTopicExceedsTimeout
 - shouldThrowTimeoutExceptionWhenFuturesNeverCompleteDuringCleanUp
@@ -2286,31 +2286,6 @@ org.apache.kafka.streams.processor.internals.KeyValueStoreMaterializerTest:
 - shouldCreateVersionedStoreWithProvidedSupplierAndLoggingDisabled
 - shouldCreateVersionedStoreWithProvidedSupplierAndLoggingEnabledByDefault
 - shouldNotBuildVersionedStoreWithCachingEvenIfExplicitlySet
-org.apache.kafka.streams.processor.internals.NamedTopologyTest:
-- shouldAllowAddingAndRemovingNamedTopologyAndReturnBeforeCallingStart
-- shouldAllowSameStoreNameToBeUsedByMultipleNamedTopologies
-- shouldBuildMultipleIdenticalNamedTopologyWithRepartition
-- shouldBuildSingleNamedTopology
-- shouldDescribeWithEmptyNamedTopology
-- shouldDescribeWithMultipleNamedTopologies
-- shouldDescribeWithSingleNamedTopology
-- shouldReturnEmptyWhenLookingUpNonExistentTopologyByName
-- shouldReturnTopologyByName
-- shouldThrowIllegalArgumentOnIllegalName
-- shouldThrowTopologyExceptionWhenAddingNamedTopologyReadingFromSameInputTopicAfterStart
-- shouldThrowTopologyExceptionWhenAddingNamedTopologyReadingFromSameInputTopicBeforeStart
-- shouldThrowTopologyExceptionWhenMultipleNamedTopologiesCreateStreamAndTableFromSameInputTopic
-- shouldThrowTopologyExceptionWhenMultipleNamedTopologiesCreateStreamFromOverlappingInputTopicCollection
-- shouldThrowTopologyExceptionWhenMultipleNamedTopologiesCreateStreamFromSameInputTopic
-- shouldThrowTopologyExceptionWhenMultipleNamedTopologiesCreateStreamFromSamePattern
-- shouldThrowTopologyExceptionWhenMultipleNamedTopologiesCreateTableFromSameInputTopic
-- shouldThrowUnknownStateStoreExceptionForQueryMetadataForKey
-- shouldThrowUnknownStateStoreExceptionForStore
-- shouldThrowUnknownStateStoreExceptionForStreamsMetadataForStore
-- shouldThrowUnknownTopologyExceptionForAllLocalStorePartitionLags
-- shouldThrowUnknownTopologyExceptionForQueryMetadataForKey
-- shouldThrowUnknownTopologyExceptionForStore
-- shouldThrowUnknownTopologyExceptionForStreamsMetadataForStore
 org.apache.kafka.streams.processor.internals.PartitionGroupTest:
 - shouldBeReadyIfAllPartitionsAreBuffered
 - shouldChooseNextRecordBasedOnHeadTimestamp
@@ -2740,13 +2715,11 @@ org.apache.kafka.streams.processor.internals.StateDirectoryTest:
 - shouldCleanUpTaskStateDirectoriesThatAreNotCurrentlyLocked
 - shouldCleanupAllTaskDirectoriesIncludingGlobalOne
 - shouldCleanupObsoleteTaskDirectoriesAndDeleteTheDirectoryItself
-- shouldCleanupObsoleteTaskDirectoriesInNamedTopologiesAndDeleteTheParentDirectories
 - shouldCleanupStateDirectoriesWhenLastModifiedIsLessThanNowMinusCleanupDelay
 - shouldCleanupStateDirectoriesWhenLastModifiedIsLessThanNowMinusMaxDirAge
 - shouldCloseStartupStateOnAutoCleanUp
 - shouldCreateBaseDirectory
 - shouldCreateDirectoriesIfParentDoesntExist
-- shouldCreateTaskDirectoriesUnderNamedTopologyDirs
 - shouldCreateTaskStateDirectory
 - shouldDeleteAppDirWhenCleanUpIfEmpty
 - shouldGetFreshProcessIdIfJsonUnreadable
@@ -2767,20 +2740,14 @@ org.apache.kafka.streams.processor.internals.StateDirectoryTest:
 - shouldNotHoldLockAfterInitializeStartupStores
 - shouldNotInitializeStartupStateWhenNoLocalState
 - shouldNotLockStateDirLockedByAnotherThread
-- shouldNotRemoveDirsThatDoNotMatchNamedTopologyDirsWhenCallingClean
 - shouldNotRemoveNonTaskDirectoriesAndFiles
 - shouldNotThrowIfStateDirectoryHasBeenDeleted
 - shouldNotUnLockStateDirLockedByAnotherThread
 - shouldOnlyListNonEmptyTaskDirectories
-- shouldOnlyListNonEmptyTaskDirectoriesInNamedTopologies
 - shouldParseNamedTaskId
 - shouldParseUnnamedTaskId
 - shouldPersistProcessIdAcrossRestart
 - shouldReadFutureProcessFileFormat
-- shouldRemoveEmptyNamedTopologyDirsWhenCallingClean
-- shouldRemoveEmptyNamedTopologyDirsWhenCallingClearLocalStateForNamedTopology
-- shouldRemoveNonEmptyNamedTopologyDirsWhenCallingClean
-- shouldRemoveNonEmptyNamedTopologyDirsWhenCallingClearLocalStateForNamedTopology
 - shouldReportDirectoryEmpty
 - shouldRetainAppDirAndNotWarnWhenOnlyExpectedMetadataFilesRemainDuringClean
 - shouldRetainAppDirAndNotWarnWhenOnlyLockFileRemainsDuringClean
@@ -3024,6 +2991,7 @@ org.apache.kafka.streams.processor.internals.StreamTaskTest:
 - shouldWrapKafkaExceptionsWithStreamsExceptionAndAddContextWhenPunctuatingWallClockTimeTime
 - testMetrics
 org.apache.kafka.streams.processor.internals.StreamThreadTest:
+- commitTimeout
 - shouldAlsoPurgeBeforeTheCommitInterval
 - shouldAlsoPurgeWhenNothingGetsCommitted
 - shouldAlwaysUpdateTasksMetadataAfterChangingState
@@ -3327,16 +3295,14 @@ org.apache.kafka.streams.processor.internals.TaskAndActionTest:
 - shouldThrowIfRemoveTaskActionIsCreatedWithNullTaskId
 org.apache.kafka.streams.processor.internals.TaskExecutionMetadataTest:
 - shouldNotFormatLogMessageUntilItIsLogged
-- testCanProcessWithoutNamedTopologies
-- testNamedTopologiesCanBackoff
-- testNamedTopologiesCanBePausedIndependently
-- testNamedTopologiesCanBeStartedPaused
+- testCanProcess
 org.apache.kafka.streams.processor.internals.TaskExecutorTest:
 - shouldFlushTerminalE2ELatencyAgainstTheBatchEndTime
 - shouldFlushTerminalE2ELatencyWhenProcessingThrows
 - testCommitWithOpenTransactionButNoOffsetsEOSV2
 - testPunctuateWithPause
 org.apache.kafka.streams.processor.internals.TaskManagerTest:
+- lockException
 - shouldAddFailedActiveTaskToRecycleDuringAssignmentToTaskRegistry
 - shouldAddFailedActiveTasksToReassignWithDifferentInputPartitionsDuringAssignmentToTaskRegistry
 - shouldAddFailedRestoredTasksBackToStateUpdaterOnException
@@ -3360,6 +3326,7 @@ org.apache.kafka.streams.processor.internals.TaskManagerTest:
 - shouldCloseActiveTasksAndPropagateStreamsProducerExceptionsOnCleanShutdown
 - shouldCloseActiveTasksWhenHandlingLostTasks
 - shouldCloseActiveUnassignedSuspendedTasksWhenClosingRevokedTasks
+- shouldCloseAndReviveUncommittedTasksOnCorruptedActiveTaskDuringRebalanceWithEOS
 - shouldCloseAndReviveUncorruptedTasksWhenTimeoutExceptionThrownFromCommitDuringHandleCorruptedWithEOS
 - shouldCloseAndReviveUncorruptedTasksWhenTimeoutExceptionThrownFromCommitDuringRevocationWithAlos
 - shouldCloseAndReviveUncorruptedTasksWhenTimeoutExceptionThrownFromCommitDuringRevocationWithEOS
@@ -3397,6 +3364,9 @@ org.apache.kafka.streams.processor.internals.TaskManagerTest:
 - shouldCreateActiveTaskFromStartupStateStore
 - shouldCreateStandbyTaskDuringAssignment
 - shouldCreateStandbyTaskFromStartupStateStore
+- shouldDiscardPendingOffsetResetsWhenAllTasksAreLost
+- shouldDiscardPendingOffsetResetsWhenTaskBecomesStandby
+- shouldDiscardPendingOffsetResetsWhenTaskIsRemovedFromAssignment
 - shouldFailOnCommitFatal
 - shouldFailStreamThreadIfStateUpdaterDied
 - shouldFirstHandleTasksInStateUpdaterThenSuspendedActiveTasksInTaskRegistry
@@ -3422,6 +3392,9 @@ org.apache.kafka.streams.processor.internals.TaskManagerTest:
 - shouldMoveReassignedSuspendedActiveTaskToStateUpdater
 - shouldNeverUpdateInputPartitionsOfStandbyTaskInStateUpdater
 - shouldNotAttemptToCommitInHandleCorruptedDuringARebalance
+- shouldNotCloseAndReviveTasksThatDoNotNeedCommitOnCorruptedActiveTaskDuringRebalanceWithEOS
+- shouldNotCloseAndReviveUncommittedTasksOnCorruptedStandbyTaskOnlyDuringRebalanceWithEOS
+- shouldNotCloseAndReviveUncorruptedStandbyTasksOnCorruptedActiveTaskDuringRebalanceWithEOS
 - shouldNotCommitActiveAndStandbyTasksWhileRebalanceInProgress
 - shouldNotCommitCreatedTasksOnRevocationOrClosure
 - shouldNotCommitIfNoRevokedTasksNeedCommitting
@@ -3450,6 +3423,7 @@ org.apache.kafka.streams.processor.internals.TaskManagerTest:
 - shouldPassUpIfExceptionDuringSuspend
 - shouldPauseAllTopicsOnRebalanceComplete
 - shouldPinOffsetSumToLongMaxValueInCaseOfOverflow
+- shouldPreservePendingOffsetResetsAcrossAssignmentsBeforeInitialization
 - shouldProcessActiveTasks
 - shouldPropagateExceptionFromActiveCommit
 - shouldPropagateExceptionFromStandbyCommit
@@ -3512,6 +3486,7 @@ org.apache.kafka.streams.processor.internals.TaskManagerTest:
 - shouldThrowTaskCorruptedExceptionForTimeoutExceptionOnCommitWithEosV2
 - shouldThrowTaskMigratedExceptionOnCommitFailed
 - shouldThrowTaskMigratedWhenAllTaskCloseExceptionsAreTaskMigrated
+- shouldTransferPendingOffsetResetsBeforeInitializingReplacementTask
 - shouldTransitMultipleRestoredTasksToRunning
 - shouldTransitRestoredTaskToRunning
 - shouldTransmitProducerMetrics
@@ -3534,7 +3509,6 @@ org.apache.kafka.streams.processor.internals.TasksTest:
 - shouldCheckStateWhenRemoveTask
 - shouldClearAllPendingTasks
 - shouldClearFailedTask
-- shouldDrainPendingTasksToCreate
 - shouldKeepAddedTasks
 - shouldRemoveFailedTask
 - shouldRemovePendingTaskToClose
@@ -3976,7 +3950,6 @@ org.apache.kafka.streams.processor.internals.metrics.StreamsMetricsImplTest:
 - testMultiLevelSensorRemoval
 - testNullMetrics
 - testRemoveNullSensor
-- testRemoveSensor
 - testThroughputMetrics
 - testTotalMetricDoesntDecrease
 org.apache.kafka.streams.processor.internals.metrics.TaskMetricsTest:
@@ -4243,6 +4216,19 @@ org.apache.kafka.streams.state.ValueTimestampHeadersTest:
 - shouldNotBeEqualWhenDifferentTimestamps
 - shouldNotBeEqualWhenDifferentValues
 - shouldReturnNullWhenValueIsNullWithMake
+org.apache.kafka.streams.state.VersionedRecordWithHeadersTest:
+- shouldBeEqualWhenAllFieldsMatch
+- shouldCreateEmptyHeadersWhenHeadersAreNull
+- shouldCreateInstanceWithValidTo
+- shouldCreateInstanceWithoutValidTo
+- shouldIncludeAllFieldsInToString
+- shouldNotBeEqualToVersionedRecord
+- shouldNotBeEqualWhenHeadersDiffer
+- shouldNotBeEqualWhenTimestampDiffers
+- shouldNotBeEqualWhenValidToDiffers
+- shouldNotBeEqualWhenValueDiffers
+- shouldThrowOnNullValue
+- shouldTreatNullAndEmptyHeadersAsEqual
 org.apache.kafka.streams.state.internals.AbstractTransactionBufferTest:
 - allForwardMergesStagedAndBase
 - allReverseReturnsKeysDescending
@@ -4988,6 +4974,7 @@ org.apache.kafka.streams.state.internals.InMemoryKeyValueStoreTest:
 - shouldNotThrowNullPointerExceptionOnPutNullValue
 - shouldPutAll
 - shouldPutReverseAll
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldRemoveKeysWithNullValues
 - shouldReportUncommittedPositionForTransactionalStore
 - shouldReturnKeysWithGivenPrefix
@@ -5084,6 +5071,7 @@ org.apache.kafka.streams.state.internals.InMemorySessionStoreTest:
 - shouldNotThrowInvalidRangeExceptionWithNegativeFromKey
 - shouldPutAndBackwardFindSessionsInRange
 - shouldPutAndFindSessionsInRange
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldRemove
 - shouldRemoveExpired
 - shouldRemoveOnNullAggValue
@@ -5184,6 +5172,7 @@ org.apache.kafka.streams.state.internals.InMemoryTransactionalSessionStoreTest:
 - shouldPutAndBackwardFindSessionsInRange
 - shouldPutAndFindSessionsInRange
 - shouldReadAcrossCommitBoundaries
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldRemove
 - shouldRemoveExpired
 - shouldRemoveOnNullAggValue
@@ -5212,6 +5201,7 @@ org.apache.kafka.streams.state.internals.InMemoryTransactionalWindowStoreTest:
 - shouldNotThrowExceptionWhenFetchRangeIsExpired
 - shouldNotThrowInvalidRangeExceptionWithNegativeFromKey
 - shouldReadAcrossCommitBoundaries
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldReturnNullOnWindowNotFound
 - shouldReturnSameResultsForSingleKeyFetchAndEqualKeyRangeFetch
 - shouldThrowNullPointerExceptionOnGetNullKey
@@ -5249,6 +5239,7 @@ org.apache.kafka.streams.state.internals.InMemoryWindowStoreTest:
 - shouldNotThrowConcurrentModificationException
 - shouldNotThrowExceptionWhenFetchRangeIsExpired
 - shouldNotThrowInvalidRangeExceptionWithNegativeFromKey
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldReportUncommittedPositionForTransactionalStore
 - shouldRestore
 - shouldReturnNullOnWindowNotFound
@@ -6238,6 +6229,7 @@ org.apache.kafka.streams.state.internals.RocksDBSessionStoreTest:
 - shouldNotThrowInvalidRangeExceptionWithNegativeFromKey
 - shouldPutAndBackwardFindSessionsInRange
 - shouldPutAndFindSessionsInRange
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldRemove
 - shouldRemoveExpired
 - shouldRemoveOnNullAggValue
@@ -6475,6 +6467,7 @@ org.apache.kafka.streams.state.internals.RocksDBTimeOrderedSessionStoreWithIndex
 - shouldNotThrowInvalidRangeExceptionWithNegativeFromKey
 - shouldPutAndBackwardFindSessionsInRange
 - shouldPutAndFindSessionsInRange
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldRemove
 - shouldRemoveExpired
 - shouldRemoveOnNullAggValue
@@ -6510,6 +6503,7 @@ org.apache.kafka.streams.state.internals.RocksDBTimeOrderedSessionStoreWithoutIn
 - shouldNotThrowInvalidRangeExceptionWithNegativeFromKey
 - shouldPutAndBackwardFindSessionsInRange
 - shouldPutAndFindSessionsInRange
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldRemove
 - shouldRemoveExpired
 - shouldRemoveOnNullAggValue
@@ -6618,6 +6612,7 @@ org.apache.kafka.streams.state.internals.RocksDBTimeOrderedWindowStoreWithHeader
 - shouldNotThrowExceptionWhenFetchRangeIsExpired
 - shouldNotThrowInvalidRangeExceptionWithNegativeFromKey
 - shouldOnlyIterateOpenSegments
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldReturnNullOnWindowNotFound
 - shouldReturnSameResultsForSingleKeyFetchAndEqualKeyRangeFetch
 - shouldThrowNullPointerExceptionOnGetNullKey
@@ -6653,6 +6648,7 @@ org.apache.kafka.streams.state.internals.RocksDBTimeOrderedWindowStoreWithHeader
 - shouldNotThrowExceptionWhenFetchRangeIsExpired
 - shouldNotThrowInvalidRangeExceptionWithNegativeFromKey
 - shouldOnlyIterateOpenSegments
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldReturnNullOnWindowNotFound
 - shouldReturnSameResultsForSingleKeyFetchAndEqualKeyRangeFetch
 - shouldThrowNullPointerExceptionOnGetNullKey
@@ -6688,6 +6684,7 @@ org.apache.kafka.streams.state.internals.RocksDBTimeOrderedWindowStoreWithIndexT
 - shouldNotThrowExceptionWhenFetchRangeIsExpired
 - shouldNotThrowInvalidRangeExceptionWithNegativeFromKey
 - shouldOnlyIterateOpenSegments
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldReturnNullOnWindowNotFound
 - shouldReturnSameResultsForSingleKeyFetchAndEqualKeyRangeFetch
 - shouldThrowNullPointerExceptionOnGetNullKey
@@ -6723,6 +6720,7 @@ org.apache.kafka.streams.state.internals.RocksDBTimeOrderedWindowStoreWithoutInd
 - shouldNotThrowExceptionWhenFetchRangeIsExpired
 - shouldNotThrowInvalidRangeExceptionWithNegativeFromKey
 - shouldOnlyIterateOpenSegments
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldReturnNullOnWindowNotFound
 - shouldReturnSameResultsForSingleKeyFetchAndEqualKeyRangeFetch
 - shouldThrowNullPointerExceptionOnGetNullKey
@@ -7124,6 +7122,7 @@ org.apache.kafka.streams.state.internals.RocksDBTransactionalSessionStoreTest:
 - shouldNotThrowInvalidRangeExceptionWithNegativeFromKey
 - shouldPutAndBackwardFindSessionsInRange
 - shouldPutAndFindSessionsInRange
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldRemove
 - shouldRemoveExpired
 - shouldRemoveOnNullAggValue
@@ -7153,6 +7152,7 @@ org.apache.kafka.streams.state.internals.RocksDBTransactionalWindowStoreTest:
 - shouldNotThrowExceptionWhenFetchRangeIsExpired
 - shouldNotThrowInvalidRangeExceptionWithNegativeFromKey
 - shouldOnlyIterateOpenSegments
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldReturnNullOnWindowNotFound
 - shouldReturnSameResultsForSingleKeyFetchAndEqualKeyRangeFetch
 - shouldThrowNullPointerExceptionOnGetNullKey
@@ -7214,6 +7214,7 @@ org.apache.kafka.streams.state.internals.RocksDBVersionedStoreTest:
 - shouldPutOlderWithNullLatest
 - shouldPutRepeatTimestampAsLatest
 - shouldPutRepeatTimestamps
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldRestore
 - shouldRestoreEvenIfRecordWouldBeExpiredByEndOfBatch
 - shouldRestoreMultipleBatches
@@ -7236,6 +7237,7 @@ org.apache.kafka.streams.state.internals.RocksDBWindowStoreTest:
 - shouldNotThrowExceptionWhenFetchRangeIsExpired
 - shouldNotThrowInvalidRangeExceptionWithNegativeFromKey
 - shouldOnlyIterateOpenSegments
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldReturnNullOnWindowNotFound
 - shouldReturnSameResultsForSingleKeyFetchAndEqualKeyRangeFetch
 - shouldThrowNullPointerExceptionOnGetNullKey
@@ -7580,6 +7582,7 @@ org.apache.kafka.streams.state.internals.TimeOrderedKeyValueBufferTest:
 - shouldPreservePriorValueTimestampAndHeadersAcrossRestoreWhenHeadersEnabled
 - shouldPreservePriorValueTimestampAndHeadersWhenHeadersEnabled
 - shouldPropagateHeadersThroughEviction
+- shouldRegisterStoreBeforeMarkingItOpen
 - shouldRejectNullValues
 - shouldRemoveData
 - shouldRespectEvictionPredicate
